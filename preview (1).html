@@ -1,0 +1,983 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyMoney - Controle Financeiro</title>
+
+<style>
+:root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #202536;
+    --muted: #8991a3;
+    --blue: #526ee8;
+    --green: #13a875;
+    --red: #e45b67;
+    --border: #e9ebf1;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+header {
+    background: #171b2a;
+    color: white;
+    padding: 22px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #8497ff;
+}
+
+header small {
+    color: #b9bfd0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 28px 18px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+input, select {
+    padding: 12px;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    background: white;
+    color: var(--text);
+}
+
+input:focus, select:focus {
+    border-color: var(--blue);
+}
+
+button {
+    border: none;
+    border-radius: 9px;
+    padding: 12px 17px;
+    cursor: pointer;
+    background: var(--blue);
+    color: white;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: .88;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.card, .section {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 21px;
+    box-shadow: 0 3px 12px #00000006;
+}
+
+.card p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    font-size: 25px;
+}
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.section h2 {
+    margin-bottom: 19px;
+}
+
+form {
+    display: grid;
+    gap: 12px;
+}
+
+.row-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.full {
+    width: 100%;
+}
+
+.transactions {
+    margin-top: 20px;
+}
+
+.filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.filters select {
+    max-width: 190px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 540px;
+}
+
+th, td {
+    padding: 14px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    color: var(--muted);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.delete {
+    background: #fff0f1;
+    color: var(--red);
+    padding: 8px 11px;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+}
+
+.goal-progress {
+    background: #edf0f6;
+    height: 12px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 15px 0;
+}
+
+.goal-bar {
+    background: var(--blue);
+    height: 100%;
+    width: 0%;
+    transition: .3s;
+}
+
+.goal-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.category-item {
+    margin-bottom: 17px;
+}
+
+.category-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.category-track {
+    background: #edf0f6;
+    height: 9px;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.category-fill {
+    background: var(--blue);
+    height: 100%;
+    border-radius: 20px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
+    font-size: 12px;
+}
+
+@media(max-width: 700px) {
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 18px;
+    }
+
+    .container {
+        padding: 20px 12px;
+    }
+
+    .card, .section {
+        padding: 17px;
+    }
+
+    .row-form {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="logo">My<span>Money</span></div>
+        <small>Seu controle financeiro pessoal</small>
+    </div>
+    <small>MINHAS FINANÇAS</small>
+</header>
+
+<main class="container">
+
+    <div class="top">
+        <div>
+            <h2>Visão geral</h2>
+            <small id="mesAtual"></small>
+        </div>
+
+        <input type="month" id="filtroMes"
+        style="max-width:190px">
+    </div>
+
+    <!-- RESUMO -->
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Saldo do mês</p>
+            <h3 class="blue" id="saldo">R$ 0,00</h3>
+        </div>
+
+        <div class="card">
+            <p>Dinheiro recebido</p>
+            <h3 class="green" id="entradas">R$ 0,00</h3>
+        </div>
+
+        <div class="card">
+            <p>Dinheiro gasto</p>
+            <h3 class="red" id="saidas">R$ 0,00</h3>
+        </div>
+
+    </div>
+
+    <div class="grid">
+
+        <!-- NOVA MOVIMENTAÇÃO -->
+
+        <section class="section">
+            <h2>Nova movimentação</h2>
+
+            <form id="formMovimento">
+
+                <select id="tipo">
+                    <option value="entrada">Recebi dinheiro (+)</option>
+                    <option value="saida">Gastei dinheiro (-)</option>
+                </select>
+
+                <input
+                    type="text"
+                    id="descricao"
+                    placeholder="Descrição (ex: salário, lanche)"
+                    maxlength="80"
+                    required
+                >
+
+                <div class="row-form">
+
+                    <input
+                        type="number"
+                        id="valor"
+                        placeholder="Valor R$"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                    <select id="categoria">
+                        <option value="Salário">Salário</option>
+                        <option value="Trabalho">Trabalho</option>
+                        <option value="Alimentação">Alimentação</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Lazer">Lazer</option>
+                        <option value="Compras">Compras</option>
+                        <option value="Contas">Contas</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+
+                </div>
+
+                <input
+                    type="date"
+                    id="data"
+                    required
+                >
+
+                <button class="full" type="submit">
+                    Adicionar movimentação
+                </button>
+
+            </form>
+        </section>
+
+        <!-- META -->
+
+        <section class="section">
+
+            <h2>Minha meta financeira</h2>
+
+            <form id="formMeta">
+
+                <input
+                    type="text"
+                    id="nomeMeta"
+                    placeholder="Ex: Comprar um celular"
+                    maxlength="60"
+                >
+
+                <input
+                    type="number"
+                    id="valorMeta"
+                    placeholder="Valor da meta R$"
+                    min="0.01"
+                    step="0.01"
+                >
+
+                <button type="submit" class="full">
+                    Salvar minha meta
+                </button>
+
+            </form>
+
+            <div style="margin-top:25px">
+
+                <div class="goal-info">
+                    <strong id="tituloMeta">Nenhuma meta criada</strong>
+                    <strong id="percentual">0%</strong>
+                </div>
+
+                <div class="goal-progress">
+                    <div class="goal-bar" id="barraMeta"></div>
+                </div>
+
+                <div class="goal-info">
+                    <span id="guardado">Guardado: R$ 0,00</span>
+                    <span id="objetivo">Meta: R$ 0,00</span>
+                </div>
+
+                <form id="formGuardar" style="margin-top:18px">
+
+                    <input
+                        type="number"
+                        id="valorGuardar"
+                        placeholder="Quanto deseja adicionar à meta?"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                    <button class="full" type="submit">
+                        Adicionar à meta
+                    </button>
+
+                </form>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- GASTOS -->
+
+    <section class="section" style="margin-bottom:20px">
+
+        <h2>Onde estou gastando?</h2>
+
+        <div id="categorias">
+            <p class="empty">Nenhuma despesa neste mês.</p>
+        </div>
+
+    </section>
+
+    <!-- HISTÓRICO -->
+
+    <section class="section transactions">
+
+        <h2>Histórico financeiro</h2>
+
+        <div class="filters">
+
+            <select id="filtroTipo">
+                <option value="todos">Todas movimentações</option>
+                <option value="entrada">Entradas</option>
+                <option value="saida">Despesas</option>
+            </select>
+
+            <select id="filtroCategoria">
+                <option value="todos">Todas categorias</option>
+                <option value="Salário">Salário</option>
+                <option value="Trabalho">Trabalho</option>
+                <option value="Alimentação">Alimentação</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Compras">Compras</option>
+                <option value="Contas">Contas</option>
+                <option value="Outros">Outros</option>
+            </select>
+
+            <button type="button" id="exportar">
+                Exportar CSV
+            </button>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Data</th>
+                        <th>Valor</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historico"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    MyMoney © 2026 - Controle suas finanças com inteligência.
+</footer>
+
+<script>
+
+// =================================
+// BANCO DE DADOS LOCAL
+// =================================
+
+function carregar(chave, padrao) {
+    try {
+        const valor = JSON.parse(
+            localStorage.getItem(chave)
+        );
+
+        return valor ?? padrao;
+    } catch {
+        return padrao;
+    }
+}
+
+let movimentos = carregar("mymoney_movimentos", []);
+let meta = carregar("mymoney_meta", {
+    nome: "",
+    valor: 0,
+    guardado: 0
+});
+
+// =================================
+// ELEMENTOS
+// =================================
+
+const $ = id => document.getElementById(id);
+
+const hoje = new Date();
+
+$("data").value =
+    hoje.getFullYear() + "-" +
+    String(hoje.getMonth()+1).padStart(2,"0") + "-" +
+    String(hoje.getDate()).padStart(2,"0");
+
+$("filtroMes").value =
+    hoje.getFullYear() + "-" +
+    String(hoje.getMonth()+1).padStart(2,"0");
+
+// =================================
+// FORMATAÇÃO
+// =================================
+
+function dinheiro(valor) {
+    return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+function salvar() {
+    localStorage.setItem(
+        "mymoney_movimentos",
+        JSON.stringify(movimentos)
+    );
+
+    localStorage.setItem(
+        "mymoney_meta",
+        JSON.stringify(meta)
+    );
+}
+
+function obterMes(data) {
+    return data.slice(0,7);
+}
+
+// =================================
+// DASHBOARD
+// =================================
+
+function atualizar() {
+
+    const mes = $("filtroMes").value;
+
+    const lista = movimentos.filter(m =>
+        obterMes(m.data) === mes
+    );
+
+    const entradas = lista
+        .filter(m => m.tipo === "entrada")
+        .reduce((s,m) => s + m.valor, 0);
+
+    const saidas = lista
+        .filter(m => m.tipo === "saida")
+        .reduce((s,m) => s + m.valor, 0);
+
+    $("saldo").textContent = dinheiro(entradas-saidas);
+    $("entradas").textContent = dinheiro(entradas);
+    $("saidas").textContent = dinheiro(saidas);
+
+    $("saldo").className =
+        entradas-saidas >= 0 ? "blue" : "red";
+
+    const partes = mes.split("-");
+
+    if (partes.length === 2) {
+        const data = new Date(
+            Number(partes[0]),
+            Number(partes[1])-1
+        );
+
+        $("mesAtual").textContent =
+            data.toLocaleDateString("pt-BR", {
+                month: "long",
+                year: "numeric"
+            });
+    }
+
+    atualizarHistorico();
+    atualizarCategorias();
+    atualizarMeta();
+}
+
+// =================================
+// CADASTRAR MOVIMENTAÇÃO
+// =================================
+
+$("formMovimento").addEventListener("submit", e => {
+
+    e.preventDefault();
+
+    const descricao = $("descricao").value.trim();
+    const valor = Number($("valor").value);
+    const data = $("data").value;
+
+    if (!descricao || !data || !Number.isFinite(valor) || valor <= 0) {
+        alert("Preencha todos os campos corretamente.");
+        return;
+    }
+
+    movimentos.push({
+        id: crypto.randomUUID(),
+        descricao,
+        valor,
+        tipo: $("tipo").value,
+        categoria: $("categoria").value,
+        data
+    });
+
+    salvar();
+
+    $("formMovimento").reset();
+
+    $("data").value =
+        hoje.getFullYear() + "-" +
+        String(hoje.getMonth()+1).padStart(2,"0") + "-" +
+        String(hoje.getDate()).padStart(2,"0");
+
+    atualizar();
+
+    alert("Movimentação salva!");
+});
+
+// =================================
+// HISTÓRICO
+// =================================
+
+function atualizarHistorico() {
+
+    const mes = $("filtroMes").value;
+    const tipo = $("filtroTipo").value;
+    const categoria = $("filtroCategoria").value;
+
+    const lista = movimentos
+        .filter(m => obterMes(m.data) === mes)
+        .filter(m => tipo === "todos" || m.tipo === tipo)
+        .filter(m => categoria === "todos" || m.categoria === categoria)
+        .sort((a,b) => b.data.localeCompare(a.data));
+
+    const tabela = $("historico");
+
+    tabela.innerHTML = "";
+
+    if (lista.length === 0) {
+        tabela.innerHTML =
+            '<tr><td colspan="5" class="empty">' +
+            'Nenhuma movimentação encontrada.</td></tr>';
+        return;
+    }
+
+    lista.forEach(m => {
+
+        const tr = document.createElement("tr");
+
+        const campos = [
+            m.descricao,
+            m.categoria,
+            m.data.split("-").reverse().join("/")
+        ];
+
+        campos.forEach(texto => {
+            const td = document.createElement("td");
+            td.textContent = texto;
+            tr.appendChild(td);
+        });
+
+        const tdValor = document.createElement("td");
+
+        tdValor.textContent =
+            (m.tipo === "entrada" ? "+ " : "- ") +
+            dinheiro(m.valor);
+
+        tdValor.className =
+            m.tipo === "entrada" ? "green" : "red";
+
+        tr.appendChild(tdValor);
+
+        const tdAcao = document.createElement("td");
+        const botao = document.createElement("button");
+
+        botao.className = "delete";
+        botao.textContent = "Excluir";
+
+        botao.onclick = () => {
+
+            if (!confirm("Deseja excluir esta movimentação?")) {
+                return;
+            }
+
+            movimentos = movimentos.filter(
+                item => item.id !== m.id
+            );
+
+            salvar();
+            atualizar();
+        };
+
+        tdAcao.appendChild(botao);
+        tr.appendChild(tdAcao);
+
+        tabela.appendChild(tr);
+    });
+}
+
+// =================================
+// GASTOS POR CATEGORIA
+// =================================
+
+function atualizarCategorias() {
+
+    const mes = $("filtroMes").value;
+
+    const despesas = movimentos.filter(m =>
+        obterMes(m.data) === mes &&
+        m.tipo === "saida"
+    );
+
+    const grupos = {};
+
+    despesas.forEach(m => {
+        grupos[m.categoria] =
+            (grupos[m.categoria] || 0) + m.valor;
+    });
+
+    const total = despesas.reduce(
+        (s,m) => s + m.valor, 0
+    );
+
+    const area = $("categorias");
+    area.innerHTML = "";
+
+    if (total === 0) {
+        area.innerHTML =
+            '<p class="empty">Nenhuma despesa neste mês.</p>';
+        return;
+    }
+
+    Object.entries(grupos)
+    .sort((a,b) => b[1]-a[1])
+    .forEach(([nome, valor]) => {
+
+        const percentual = valor / total * 100;
+
+        const item = document.createElement("div");
+        item.className = "category-item";
+
+        const info = document.createElement("div");
+        info.className = "category-info";
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = nome;
+
+        const valorTexto = document.createElement("span");
+        valorTexto.textContent =
+            dinheiro(valor) + " (" +
+            percentual.toFixed(1) + "%)";
+
+        info.append(titulo, valorTexto);
+
+        const track = document.createElement("div");
+        track.className = "category-track";
+
+        const fill = document.createElement("div");
+        fill.className = "category-fill";
+        fill.style.width = percentual + "%";
+
+        track.appendChild(fill);
+        item.append(info, track);
+        area.appendChild(item);
+    });
+}
+
+// =================================
+// METAS FINANCEIRAS
+// =================================
+
+$("formMeta").addEventListener("submit", e => {
+
+    e.preventDefault();
+
+    const nome = $("nomeMeta").value.trim();
+    const valor = Number($("valorMeta").value);
+
+    if (!nome || !Number.isFinite(valor) || valor <= 0) {
+        alert("Informe um nome e um valor válido.");
+        return;
+    }
+
+    if (meta.valor > 0 && !confirm(
+        "Substituir a meta atual e zerar o valor guardado?"
+    )) {
+        return;
+    }
+
+    meta = {
+        nome,
+        valor,
+        guardado: 0
+    };
+
+    salvar();
+    atualizarMeta();
+
+    alert("Meta criada!");
+});
+
+$("formGuardar").addEventListener("submit", e => {
+
+    e.preventDefault();
+
+    const valor = Number($("valorGuardar").value);
+
+    if (meta.valor <= 0) {
+        alert("Crie uma meta primeiro.");
+        return;
+    }
+
+    if (!Number.isFinite(valor) || valor <= 0) {
+        alert("Informe um valor válido.");
+        return;
+    }
+
+    meta.guardado += valor;
+
+    salvar();
+
+    $("formGuardar").reset();
+    atualizarMeta();
+});
+
+function atualizarMeta() {
+
+    const percentual = meta.valor > 0
+        ? Math.min(meta.guardado/meta.valor*100, 100)
+        : 0;
+
+    $("tituloMeta").textContent =
+        meta.nome || "Nenhuma meta criada";
+
+    $("percentual").textContent =
+        percentual.toFixed(1) + "%";
+
+    $("barraMeta").style.width =
+        percentual + "%";
+
+    $("guardado").textContent =
+        "Guardado: " + dinheiro(meta.guardado);
+
+    $("objetivo").textContent =
+        "Meta: " + dinheiro(meta.valor);
+
+    if (meta.valor > 0 && meta.guardado >= meta.valor) {
+        $("percentual").textContent = "Meta atingida!";
+    }
+}
+
+// =================================
+// FILTROS
+// =================================
+
+$("filtroMes").addEventListener("change", atualizar);
+
+$("filtroTipo").addEventListener("change", atualizarHistorico);
+
+$("filtroCategoria").addEventListener("change", atualizarHistorico);
+
+// =================================
+// EXPORTAR RELATÓRIO CSV
+// =================================
+
+$("exportar").addEventListener("click", () => {
+
+    const mes = $("filtroMes").value;
+
+    const lista = movimentos.filter(m =>
+        obterMes(m.data) === mes
+    );
+
+    if (lista.length === 0) {
+        alert("Não existem movimentações para exportar.");
+        return;
+    }
+
+    function csv(valor) {
+        return '"' + String(valor).replace(/"/g, '""') + '"';
+    }
+
+    const linhas = [
+        ["Descrição","Categoria","Tipo","Valor","Data"],
+        ...lista.map(m => [
+            m.descricao,
+            m.categoria,
+            m.tipo,
+            m.valor.toFixed(2),
+            m.data
+        ])
+    ];
+
+    const conteudo = "\uFEFF" +
+        linhas.map(l => l.map(csv).join(";")).join("\r\n");
+
+    const arquivo = new Blob(
+        [conteudo],
+        {type:"text/csv;charset=utf-8"}
+    );
+
+    const url = URL.createObjectURL(arquivo);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "MyMoney-" + mes + ".csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+});
+
+// =================================
+// INICIAR APLICATIVO
+// =================================
+
+atualizar();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guild Manager</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f5f8;
+    color: #202431;
+}
+
+header {
+    background: #171923;
+    color: white;
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h1 {
+    font-size: 23px;
+}
+
+header span {
+    color: #a5a8b8;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+    padding: 25px 18px;
+}
+
+h2 {
+    margin-bottom: 18px;
+    font-size: 21px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000008;
+}
+
+.card p {
+    color: #777e8d;
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    font-size: 24px;
+}
+
+.green { color: #159b68; }
+.red { color: #e14e58; }
+.blue { color: #4778df; }
+
+.section {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 8px #00000008;
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #e0e2e8;
+    border-radius: 8px;
+    outline: none;
+    background: white;
+    color: #202431;
+    min-width: 0;
+}
+
+input:focus, select:focus {
+    border-color: #4778df;
+}
+
+button {
+    padding: 13px 17px;
+    border: none;
+    border-radius: 8px;
+    background: #4778df;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .88;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+.danger {
+    background: #e14e58;
+    padding: 8px 11px;
+    font-size: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 570px;
+}
+
+th, td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    color: #777e8d;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #888;
+}
+
+.member {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 0;
+    border-bottom: 1px solid #eee;
+    gap: 10px;
+}
+
+.member small {
+    color: #888;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #888;
+    font-size: 12px;
+}
+
+@media(max-width: 750px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 450px) {
+    .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .card {
+        padding: 14px;
+    }
+
+    .card h3 {
+        font-size: 18px;
+    }
+
+    .container {
+        padding: 15px 10px;
+    }
+
+    .section {
+        padding: 15px;
+    }
+
+    form {
+        grid-template-columns: 1fr;
+    }
+
+    .full {
+        grid-column: auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Guild Manager</h1>
+        <span>Gerenciamento de guilda Free Fire</span>
+    </div>
+    <span>PAINEL ADMINISTRATIVO</span>
+</header>
+
+<main class="container">
+
+    <h2>Visão geral</h2>
+
+    <div class="cards">
+        <div class="card">
+            <p>Saldo da guilda</p>
+            <h3 class="blue" id="saldo">R$ 0,00</h3>
+        </div>
+
+        <div class="card">
+            <p>Total recebido</p>
+            <h3 class="green" id="entradas">R$ 0,00</h3>
+        </div>
+
+        <div class="card">
+            <p>Total gasto</p>
+            <h3 class="red" id="saidas">R$ 0,00</h3>
+        </div>
+
+        <div class="card">
+            <p>Membros cadastrados</p>
+            <h3 id="totalMembros">0</h3>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Nova movimentação</h2>
+
+        <form id="formMovimento">
+
+            <select id="tipo" required>
+                <option value="entrada">Entrada de dinheiro</option>
+                <option value="saida">Saída de dinheiro</option>
+            </select>
+
+            <input
+                type="number"
+                id="valor"
+                placeholder="Valor em R$"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <input
+                type="text"
+                id="descricao"
+                placeholder="Descrição (ex: pagamento, premiação)"
+                maxlength="100"
+                required
+            >
+
+            <select id="categoria">
+                <option value="Mensalidade">Mensalidade</option>
+                <option value="Premiação">Premiação</option>
+                <option value="Guerra de Guilda">Guerra de Guilda</option>
+                <option value="Doação">Doação</option>
+                <option value="Outros">Outros</option>
+            </select>
+
+            <select id="membro">
+                <option value="">Sem membro associado</option>
+            </select>
+
+            <button class="full" type="submit">
+                Registrar movimentação
+            </button>
+
+        </form>
+    </div>
+
+    <div class="section">
+        <h2>Cadastrar membro</h2>
+
+        <form id="formMembro">
+            <input
+                type="text"
+                id="nomeMembro"
+                placeholder="Nome ou nick do jogador"
+                maxlength="35"
+                required
+            >
+
+            <input
+                type="text"
+                id="funcao"
+                placeholder="Função (Rush, Suporte...)"
+                maxlength="30"
+            >
+
+            <button class="full" type="submit">
+                Adicionar membro
+            </button>
+        </form>
+    </div>
+
+    <div class="section">
+        <h2>Lista de membros</h2>
+        <div id="listaMembros">
+            <p class="empty">Nenhum membro cadastrado.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Histórico financeiro</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Descrição</th>
+                        <th>Categoria</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Data</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historico">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    Guild Manager • Controle administrativo da sua guilda
+</footer>
+
+<script>
+
+// BANCO DE DADOS LOCAL
+
+let membros = JSON.parse(
+    localStorage.getItem("guild_membros") || "[]"
+);
+
+let movimentos = JSON.parse(
+    localStorage.getItem("guild_movimentos") || "[]"
+);
+
+// FORMATAÇÃO DE DINHEIRO
+
+function dinheiro(valor) {
+    return Number(valor).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+// SALVAR DADOS
+
+function salvar() {
+    localStorage.setItem(
+        "guild_membros",
+        JSON.stringify(membros)
+    );
+
+    localStorage.setItem(
+        "guild_movimentos",
+        JSON.stringify(movimentos)
+    );
+}
+
+// ATUALIZAR PAINEL
+
+function atualizar() {
+
+    let entradas = 0;
+    let saidas = 0;
+
+    movimentos.forEach(m => {
+        if (m.tipo === "entrada") {
+            entradas += m.valor;
+        } else {
+            saidas += m.valor;
+        }
+    });
+
+    document.getElementById("saldo").textContent =
+        dinheiro(entradas - saidas);
+
+    document.getElementById("entradas").textContent =
+        dinheiro(entradas);
+
+    document.getElementById("saidas").textContent =
+        dinheiro(saidas);
+
+    document.getElementById("totalMembros").textContent =
+        membros.length;
+
+    atualizarMembros();
+    atualizarHistorico();
+}
+
+// CADASTRAR MEMBRO
+
+document.getElementById("formMembro")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const nome = document.getElementById("nomeMembro")
+        .value.trim();
+
+    const funcao = document.getElementById("funcao")
+        .value.trim() || "Membro";
+
+    if (!nome) return;
+
+    if (membros.some(m =>
+        m.nome.toLowerCase() === nome.toLowerCase()
+    )) {
+        alert("Esse membro já está cadastrado!");
+        return;
+    }
+
+    membros.push({
+        id: Date.now(),
+        nome: nome,
+        funcao: funcao
+    });
+
+    salvar();
+    this.reset();
+    atualizar();
+});
+
+// REMOVER MEMBRO
+
+function removerMembro(id) {
+
+    if (!confirm("Deseja remover este membro?")) return;
+
+    membros = membros.filter(m => m.id !== id);
+
+    salvar();
+    atualizar();
+}
+
+// MOSTRAR MEMBROS
+
+function atualizarMembros() {
+
+    const lista = document.getElementById("listaMembros");
+
+    const select = document.getElementById("membro");
+
+    lista.innerHTML = "";
+
+    select.innerHTML =
+        '<option value="">Sem membro associado</option>';
+
+    if (membros.length === 0) {
+        lista.innerHTML =
+            '<p class="empty">Nenhum membro cadastrado.</p>';
+    }
+
+    membros.forEach(m => {
+
+        const div = document.createElement("div");
+        div.className = "member";
+
+        const info = document.createElement("div");
+        const nome = document.createElement("strong");
+        nome.textContent = m.nome;
+
+        const funcao = document.createElement("br");
+        const detalhe = document.createElement("small");
+        detalhe.textContent = m.funcao;
+
+        info.append(nome, funcao, detalhe);
+
+        const btn = document.createElement("button");
+        btn.className = "danger";
+        btn.textContent = "Remover";
+        btn.addEventListener("click", () =>
+            removerMembro(m.id)
+        );
+
+        div.append(info, btn);
+        lista.appendChild(div);
+
+        const option = document.createElement("option");
+        option.value = m.id;
+        option.textContent = m.nome;
+
+        select.appendChild(option);
+    });
+}
+
+// REGISTRAR MOVIMENTAÇÃO
+
+document.getElementById("formMovimento")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    const tipo = document.getElementById("tipo").value;
+
+    const valor = Number(
+        document.getElementById("valor").value
+    );
+
+    const descricao = document.getElementById("descricao")
+        .value.trim();
+
+    const categoria = document.getElementById("categoria").value;
+
+    const membroId = document.getElementById("membro").value;
+
+    if (!Number.isFinite(valor) || valor <= 0) {
+        alert("Informe um valor válido.");
+        return;
+    }
+
+    const saldoAtual = movimentos.reduce((total, m) => {
+        return total + (
+            m.tipo === "entrada" ? m.valor : -m.valor
+        );
+    }, 0);
+
+    if (tipo === "saida" && valor > saldoAtual) {
+        alert("Saldo insuficiente para registrar essa saída.");
+        return;
+    }
+
+    const membroEncontrado = membros.find(
+        m => String(m.id) === membroId
+    );
+
+    movimentos.unshift({
+        id: Date.now(),
+        tipo: tipo,
+        valor: valor,
+        descricao: descricao,
+        categoria: categoria,
+        membro: membroEncontrado ? membroEncontrado.nome : "",
+        data: new Date().toLocaleDateString("pt-BR")
+    });
+
+    salvar();
+    this.reset();
+    atualizar();
+
+    alert("Movimentação registrada!");
+});
+
+// HISTÓRICO
+
+function atualizarHistorico() {
+
+    const tabela = document.getElementById("historico");
+
+    tabela.innerHTML = "";
+
+    if (movimentos.length === 0) {
+        tabela.innerHTML =
+            '<tr><td colspan="6" class="empty">' +
+            'Nenhuma movimentação registrada.</td></tr>';
+        return;
+    }
+
+    movimentos.forEach(m => {
+
+        const tr = document.createElement("tr");
+
+        const valores = [
+            m.descricao + (m.membro ? " (" + m.membro + ")" : ""),
+            m.categoria,
+            m.tipo === "entrada" ? "Entrada" : "Saída",
+            dinheiro(m.valor),
+            m.data
+        ];
+
+        valores.forEach((valor, index) => {
+            const td = document.createElement("td");
+            td.textContent = valor;
+
+            if (index === 3) {
+                td.className =
+                    m.tipo === "entrada" ? "green" : "red";
+            }
+
+            tr.appendChild(td);
+        });
+
+        const tdAcao = document.createElement("td");
+
+        const btn = document.createElement("button");
+        btn.className = "danger";
+        btn.textContent = "Excluir";
+
+        btn.addEventListener("click", () =>
+            excluirMovimento(m.id)
+        );
+
+        tdAcao.appendChild(btn);
+        tr.appendChild(tdAcao);
+
+        tabela.appendChild(tr);
+    });
+}
+
+// EXCLUIR MOVIMENTAÇÃO
+
+function excluirMovimento(id) {
+
+    if (!confirm(
+        "Deseja excluir esta movimentação? O saldo será recalculado."
+    )) return;
+
+    movimentos = movimentos.filter(m => m.id !== id);
+
+    salvar();
+    atualizar();
+}
+
+// INICIALIZAÇÃO
+
+atualizar();
+
+</script>
+
+</body>
+</html>
